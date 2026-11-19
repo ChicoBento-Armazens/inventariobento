@@ -1,0 +1,126 @@
+/* Layout container - Baseado no modelo original */
+.ProductsContent {
+  display: inline-flex;
+  justify-content: center;
+  align-items: stretch;
+  padding: 20px;
+  gap: 20px;
+  height: 70vh;
+  width: 100%;
+}
+
+/* Box - Adaptado para centralizar o formulário mantendo a estética original */
+.Box {
+  border: 1px solid #000;
+  padding: 30px;
+  flex: 1;
+  width: 100%;
+  max-width: 600px; /* Limita a largura para o formulário não ficar gigante */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  height: 100%;
+  max-height: 100%; 
+  min-height: 100%;
+  margin: 0 auto; /* Centraliza a caixa na tela */
+  overflow-y: auto;
+  background-color: #fff;
+}
+
+/* Estilos específicos do Formulário */
+.ProductForm {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.FormGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.FormGroup label {
+  font-weight: bold;
+  font-size: 14px;
+  color: #333;
+}
+
+.FormInput {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  font-family: inherit;
+  background-color: #fff;
+}
+
+.FormInput:focus {
+  outline: none;
+  border-color: #1976d2;
+  box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
+}
+
+textarea.FormInput {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Botões do Formulário */
+.FormActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.SubmitButton {
+  flex: 1;
+  padding: 12px;
+  background-color: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.SubmitButton:hover:not(:disabled) {
+  background-color: #1565c0;
+}
+
+.SubmitButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.CancelButton {
+  flex: 1;
+  padding: 12px;
+  background-color: #e0e0e0;
+  color: #333;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.CancelButton:hover {
+  background-color: #d5d5d5;
+}
+
+/* Mensagem de Erro */
+.ErrorMessage {
+  background-color: #ffebee;
+  color: #c62828;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  border: 1px solid #ef9a9a;
+  font-size: 14px;
+}

@@ -6,11 +6,13 @@ import ProductPage from "./pages/product/index.jsx";
 import Login from "./pages/login/index.jsx";
 import Profile from "./pages/profile/index.jsx";
 import Cadastro from "./pages/cadastro/index.jsx";
+import ProductForm from "./pages/productForm/index.jsx";
+import Tutorials from "./pages/tutoriais/index.jsx";
 
 function App() {
   return (
     //adicionar basename="/inventariobento" para githubpages
-    <BrowserRouter basename="/inventariobento">
+    <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
 
@@ -22,6 +24,9 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/cadastro" element={<Cadastro />} />
+        <Route path="/product/new" element={<ProductForm />} />
+        <Route path="/product/edit/:id" element={<ProductForm />} />
+        <Route path="/tutorials" element={<Tutorials />} />
       </Routes>
     </BrowserRouter>
   );

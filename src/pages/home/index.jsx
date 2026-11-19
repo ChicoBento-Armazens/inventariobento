@@ -1,44 +1,41 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom"; // <-- Importação necessária para os botões funcionarem
 import "./index.css";
 import "../shared/index.css";
 import MainHeader from "../shared/MainHeader";
 import MainFooter from "../shared/MainFooter";
 
 function Home() {
-  const news = [
-    {
-      title: "Nova atualização disponível",
-      text: "Confira as novas funcionalidades adicionadas ao sistema.",
-    },
-    {
-      title: "Produtos em destaque",
-      text: "Veja os itens mais procurados desta semana.",
-    },
-    {
-      title: "Evento da comunidade",
-      text: "Participe do evento online neste final de semana.",
-    },
-  ];
+  const [news, setNews] = useState([]);
+  const [tutorials, setTutorials] = useState([]);
+  const [products, setProducts] = useState([]);
+  
+  const navigate = useNavigate(); // <-- Inicializando o hook de navegação
 
-  const tutorials = [
-    {
-      title: "Como pesquisar produtos",
-      text: "Aprenda a usar os filtros e ferramentas de pesquisa.",
-    },
-    {
-      title: "Criando uma conta",
-      text: "Passo a passo para configurar seu perfil.",
-    },
-    {
-      title: "Salvando favoritos",
-      text: "Organize os produtos que deseja acompanhar.",
-    },
-  ];
+  useEffect(() => {
+    fetch("http://localhost:3001/news")
+      .then((res) => res.json())
+      .then((data) => setNews(data))
+      .catch((err) => console.error("Erro ao buscar notícias:", err));
 
-  const products = [
-    { name: "Produto X", description: "Descrição rápida do produto." },
-    { name: "Produto Y", description: "Descrição rápida do produto." },
-    { name: "Produto Z", description: "Descrição rápida do produto." },
-  ];
+    fetch("http://localhost:3001/tutorials")
+      .then((res) => res.json())
+      .then((data) => setTutorials(data))
+      .catch((err) => console.error("Erro ao buscar tutoriais:", err));
+
+    fetch("http://localhost:3001/products")
+      .then((res) => res.json())
+      .then((data) => {
+        // Ordena os produtos pela data de modificação (updatedAt) de forma decrescente
+        // e recorta (slice) para manter apenas os 8 primeiros.
+        const recentProducts = data
+          .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
+          .slice(0, 8);
+          
+        setProducts(recentProducts);
+      })
+      .catch((err) => console.error("Erro ao buscar produtos:", err));
+  }, []);
 
   return (
     <div className="Home">
@@ -56,7 +53,7 @@ function Home() {
 
               <div className="ScrollableContent">
                 {news.map((item, i) => (
-                  <div key={i} className="NewsCard">
+                  <div key={item.id || i} className="NewsCard">
                     <h3>{item.title}</h3>
                     <p>{item.text}</p>
                   </div>
@@ -71,10 +68,11 @@ function Home() {
 
               <div className="ScrollableContent">
                 {tutorials.map((item, i) => (
-                  <div key={i} className="TutorialCard">
+                  <div key={item.id || i} className="TutorialCard">
                     <h3>{item.title}</h3>
                     <p>{item.text}</p>
-                    <button>
+                    {/* Botão de tutoriais corrigido usando navigate */}
+                    <button onClick={() => navigate(`/tutorials?id=${item.id}`)}>
                       Abrir tutorial
                     </button>
                   </div>
@@ -90,15 +88,19 @@ function Home() {
 
             <div className="ScrollableContent">
               {products.map((prod, i) => (
-                <div key={i} className="ProductCard">
-                  <div className="ProductImage" />
+                <div key={prod.id || i} className="ProductCard">
+                  <img 
+                    src={prod.image} 
+                    alt={prod.name} 
+                    className="ProductImage" 
+                  />
 
                   <div className="ProductInfo">
                     <strong>{prod.name}</strong>
                     <p>{prod.description}</p>
                   </div>
 
-                  <button>
+                  <button onClick={() => navigate(`/product/${prod.id}`)}>
                     Mais informações
                   </button>
                 </div>

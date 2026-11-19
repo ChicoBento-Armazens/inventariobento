@@ -2,3 +2,5 @@ npm run dev
 
 adicionar basename="/inventariobento" no app.jsx para githubpages
 e no vite.config.js
+
+npx json-server db.json --port 3001

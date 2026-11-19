@@ -1,0 +1,193 @@
+{
+  "news": [
+    {
+      "id": "1",
+      "title": "Manutenção do Sistema",
+      "text": "O sistema de rastreamento ficará offline para manutenção neste domingo às 02:00."
+    },
+    {
+      "id": "2",
+      "title": "Novo protocolo de auditoria",
+      "text": "Verifique as novas diretrizes para a contagem de estoque mensal."
+    },
+    {
+      "id": "3",
+      "title": "Chegada de novos coletores",
+      "text": "Os novos leitores de código de barras já estão disponíveis no setor de TI."
+    }
+  ],
+  "tutorials": [
+    {
+      "id": "1",
+      "title": "Como registrar entrada de lote",
+      "text": "Passo a passo para dar entrada em múltiplos itens simultaneamente.",
+      "content": "1. Acesse o painel principal do sistema.\n2. Clique no botão 'Nova Entrada' localizado no menu superior.\n3. Selecione a opção 'Lote'.\n4. Utilize o leitor de código de barras para bipar todos os itens.\n5. Verifique a lista na tela e clique em 'Salvar' para confirmar a entrada no estoque."
+    },
+    {
+      "id": "2",
+      "title": "Transferência de galpão",
+      "text": "Aprenda a mover itens entre diferentes zonas de armazenamento no sistema.",
+      "content": "1. Vá até a aba 'Movimentações' no menu lateral.\n2. Selecione a opção 'Transferência'.\n3. Escolha o galpão de origem e, em seguida, o galpão de destino.\n4. Adicione os itens desejados à lista de transferência buscando pelo ID ou bipando.\n5. Confirme a operação. O status mudará para 'Em trânsito' até que o destino confirme o recebimento."
+    },
+    {
+      "id": "3",
+      "title": "Gerando relatórios de perda",
+      "text": "Como documentar e dar baixa em itens danificados ou extraviados.",
+      "content": "1. No menu lateral, acesse a área de 'Relatórios'.\n2. Selecione a categoria 'Perdas e Danos'.\n3. Clique em 'Novo Registro'.\n4. Informe o código do patrimônio afetado e descreva detalhadamente o motivo da perda (ex: quebra, extravio, defeito irrecuperável).\n5. Anexe fotos do estado do item, se aplicável, e clique em 'Finalizar Baixa'."
+    }
+  ],
+  "products": [
+    {
+      "name": "Mesa Escolar Padrão",
+      "patrimonyId": "5125028502",
+      "location": "Sala 01",
+      "image": "/images/produto.jpg",
+      "description": "Mesa comum de aluno com tampo de madeira e estrutura de ferro. Há desenhos de pênis.",
+      "condition": "Ferrugem na perna direita da mesa e riscos na tampa",
+      "createdAt": "2026-02-10T08:35:00Z",
+      "updatedAt": "2026-11-19T03:27:01.475Z",
+      "id": "1"
+    },
+    {
+      "id": "2",
+      "patrimonyId": "5125028503",
+      "name": "Mesa Escolar Padrão",
+      "description": "Mesa comum de aluno com tampo de madeira e estrutura de ferro.",
+      "condition": "Tampo riscado",
+      "image": "/images/produto.jpg",
+      "secondaryImages": [
+        "https://via.placeholder.com/150?text=Mesa+Risco"
+      ],
+      "location": "Sala 02",
+      "createdAt": "2026-02-10T08:35:00Z",
+      "updatedAt": "2026-02-10T08:35:00Z"
+    },
+    {
+      "id": "3",
+      "patrimonyId": "9988776655",
+      "name": "Projetor Multimídia Epson",
+      "description": "Projetor de teto usado para aulas interativas.",
+      "condition": "Lâmpada nova",
+      "image": "/images/produto.jpg",
+      "secondaryImages": [
+        "https://via.placeholder.com/150?text=Projetor+Lente"
+      ],
+      "location": "Laboratório de Informática",
+      "createdAt": "2026-08-15T10:00:00Z",
+      "updatedAt": "2026-10-01T09:15:00Z"
+    },
+    {
+      "id": "4",
+      "patrimonyId": "1122334455",
+      "name": "Cadeira de Professor (Estofada)",
+      "description": "Cadeira giratória com braços.",
+      "condition": "Rodinha travando",
+      "image": "/images/produto.jpg",
+      "secondaryImages": [
+        "https://via.placeholder.com/150?text=Cadeira"
+      ],
+      "location": "Sala dos Professores",
+      "createdAt": "2026-01-20T11:45:00Z",
+      "updatedAt": "2026-09-10T16:30:00Z"
+    },
+    {
+      "id": "5",
+      "patrimonyId": "3344556677",
+      "name": "Lousa Digital Interativa",
+      "description": "Quadro branco inteligente com touch screen.",
+      "condition": "Perfeito estado",
+      "image": "/images/produto.jpg",
+      "secondaryImages": [
+        "https://via.placeholder.com/150?text=Lousa+Frente"
+      ],
+      "location": "Sala de Vídeo",
+      "createdAt": "2026-10-05T14:00:00Z",
+      "updatedAt": "2026-10-05T14:00:00Z"
+    },
+    {
+      "id": "6",
+      "patrimonyId": "4455667788",
+      "name": "Computador Desktop Dell",
+      "description": "PC para uso dos alunos, Core i5, 16GB RAM.",
+      "condition": "Formatado recentemente",
+      "image": "/images/produto.jpg",
+      "secondaryImages": [
+        "https://via.placeholder.com/150?text=PC+Gabinete"
+      ],
+      "location": "Laboratório de Informática",
+      "createdAt": "2026-11-01T09:00:00Z",
+      "updatedAt": "2026-11-01T09:00:00Z"
+    },
+    {
+      "id": "7",
+      "patrimonyId": "5566778899",
+      "name": "Ar Condicionado LG 12000 BTUs",
+      "description": "Ar condicionado split branco.",
+      "condition": "Filtro limpo",
+      "image": "/images/produto.jpg",
+      "secondaryImages": [
+        "https://via.placeholder.com/150?text=Ar+Condicionado"
+      ],
+      "location": "Sala 01",
+      "createdAt": "2026-11-10T15:30:00Z",
+      "updatedAt": "2026-11-10T15:30:00Z"
+    },
+    {
+      "id": "8",
+      "patrimonyId": "6677889900",
+      "name": "Armário de Aço 2 Portas",
+      "description": "Armário para guardar provas e documentos.",
+      "condition": "Amassado na porta esquerda",
+      "image": "/images/produto.jpg",
+      "secondaryImages": [
+        "https://via.placeholder.com/150?text=Armario+Aberto"
+      ],
+      "location": "Sala dos Professores",
+      "createdAt": "2026-11-12T10:20:00Z",
+      "updatedAt": "2026-11-15T08:45:00Z"
+    },
+    {
+      "id": "9",
+      "patrimonyId": "7788990011",
+      "name": "Microscópio Óptico Binocular",
+      "description": "Equipamento para aulas práticas de biologia.",
+      "condition": "Lentes intactas",
+      "image": "/images/produto.jpg",
+      "secondaryImages": [
+        "https://via.placeholder.com/150?text=Microscopio+Lente"
+      ],
+      "location": "Laboratório de Ciências",
+      "createdAt": "2026-11-16T13:10:00Z",
+      "updatedAt": "2026-11-16T13:10:00Z"
+    },
+    {
+      "id": "10",
+      "patrimonyId": "8899001122",
+      "name": "Cadeira Universitária",
+      "description": "Cadeira de aluno com prancheta acoplada.",
+      "condition": "Prancheta solta",
+      "image": "/images/produto.jpg",
+      "secondaryImages": [
+        "https://via.placeholder.com/150?text=Cadeira+Prancheta"
+      ],
+      "location": "Sala 02",
+      "createdAt": "2026-11-17T08:00:00Z",
+      "updatedAt": "2026-11-17T08:00:00Z"
+    }
+  ],
+  "users": [
+    {
+      "id": "1",
+      "name": "Administrador",
+      "email": "admin@bento.com",
+      "password": "123"
+    },
+    {
+      "id": "2",
+      "name": "Professor",
+      "email": "prof@bento.com",
+      "password": "abc"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

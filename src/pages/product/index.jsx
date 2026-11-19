@@ -3,81 +3,147 @@ import "../shared/index.css";
 import MainHeader from "../shared/MainHeader";
 import MainFooter from "../shared/MainFooter";
 import { useParams, useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
 
 function ProductPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // FAKE DATABASE
-  const products = [
-    {
-      id: 1,
-      name: "Cadeira Gamer",
-      description:
-        "Cadeira bem skibidi sigma ohio rizz da marca ultra-super-duper-uper-looper",
-      condition: "Novo, mas tem um pouco de mijo",
-      location:
-        "Sala 2, canto esquerdo, terceira cadeira da direita para a esquerda",
-      images: ["🖼️", "🖼️", "🖼️", "🖼️", "🖼️", "🖼️"],
-    },
+  const [product, setProduct] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-    {
-      id: 2,
-      name: "Monitor",
-      description: "Monitor 144hz muito pika",
-      condition: "Usado",
-      location: "Laboratório 3",
-      images: ["🖼️", "🖼️", "🖼️"],
-    },
+  useEffect(() => {
+    const fetchProductDetails = async () => {
+      try {
+        const res = await fetch("http://localhost:3001/products");
+        
+        if (!res.ok) {
+          throw new Error(`Erro na resposta do servidor: ${res.status}`);
+        }
 
-    {
-      id: 3,
-      name: "Teclado",
-      description: "Teclado mecânico barulhento pra caralho",
-      condition: "Semi novo",
-      location: "Sala 1",
-      images: ["🖼️", "🖼️"],
-    },
-  ];
+        let data = await res.json();
 
-  // GET PRODUCT BY ID
-  const product = products.find((p) => p.id === Number(id));
+        // Verificação de segurança para extrair a array caso venha como objeto
+        if (!Array.isArray(data)) {
+          data = data.products || [];
+        }
 
-  // NOT FOUND
-  if (!product) {
+        // Procura o produto pelo ID (convertendo para número, pois a URL passa como string)
+        const currentProduct = data.find((p) => p.id === Number(id) || p.id === id);
+        setProduct(currentProduct);
+
+        if (currentProduct) {
+          // Pega até 3 itens da mesma sala (excluindo o atual)
+          const related = data
+            .filter((p) => p.location === currentProduct.location && p.id !== currentProduct.id)
+            .slice(0, 3);
+          setRelatedProducts(related);
+        }
+      } catch (err) {
+        console.error("Erro ao buscar produto:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProductDetails();
+  }, [id]);
+
+  if (loading) {
     return (
       <div>
         <MainHeader />
-        <h1>Produto não encontrado</h1>
+        <div style={{ padding: "50px", textAlign: "center" }}>
+          <h2>Carregando informações do patrimônio...</h2>
+        </div>
         <MainFooter />
       </div>
     );
   }
 
-  // RELATED PRODUCTS
-  const relatedProducts = products.filter((p) => p.id !== product.id);
+  if (error) {
+    return (
+      <div>
+        <MainHeader />
+        <div style={{ padding: "50px", textAlign: "center", color: "#c62828" }}>
+          <h2>Erro de Conexão</h2>
+          <p>{error}</p>
+          <p>Verifique se o json-server está rodando na porta 3001.</p>
+          <button onClick={() => navigate('/products')} style={{ marginTop: "20px", padding: "10px 20px", cursor: "pointer" }}>Voltar para a lista</button>
+        </div>
+        <MainFooter />
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div>
+        <MainHeader />
+        <div style={{ padding: "50px", textAlign: "center" }}>
+          <h1>Item não encontrado no banco de dados</h1>
+          <button onClick={() => navigate('/products')} style={{ marginTop: "20px", padding: "10px 20px", cursor: "pointer" }}>Voltar para a lista</button>
+        </div>
+        <MainFooter />
+      </div>
+    );
+  }
+
+  const formatDateTime = (dateString) => {
+    if (!dateString) return "Data não informada";
+    const date = new Date(dateString);
+    return date.toLocaleDateString("pt-BR") + " às " + date.toLocaleTimeString("pt-BR", { hour: '2-digit', minute: '2-digit' });
+  };
 
   return (
     <div className="ProductsPage">
       <MainHeader />
 
       <div className="ProductPageContainer">
-        {/* LEFT SIDE */}
         <div className="LeftSection">
           <div className="MainImage">
-            <div className="ImagePlaceholder">🖼️</div>
+            <img 
+              src={product.image} 
+              alt={product.name} 
+              style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "8px" }}
+              onError={(e) => { e.target.onerror = null; e.target.src = "https://via.placeholder.com/300?text=Sem+Imagem"; }}
+            />
           </div>
 
-          <button className="ReportButton">
-            Reporte mudança
-            <br />
-            ou problema
-          </button>
+          {/* Container para agrupar os botões de ação */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "15px" }}>
+            
+            {/* BOTÃO DE EDITAR ADICIONADO AQUI */}
+            <button 
+              className="EditButton"
+              onClick={() => navigate(`/product/edit/${product.id}`)}
+              style={{
+                padding: "12px",
+                backgroundColor: "#1976d2",
+                color: "white",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer",
+                fontWeight: "bold",
+                fontSize: "14px",
+                width: "100%",
+                transition: "background-color 0.2s"
+              }}
+            >
+              Editar Produto
+            </button>
+            
+          </div>
         </div>
 
-        {/* CENTER */}
         <div className="CenterSection">
           <h1 className="ProductTitle">{product.name}</h1>
+          <h2 style={{ color: "#d32f2f", marginTop: "-10px", marginBottom: "20px" }}>
+            Patrimônio: {product.patrimonyId}
+          </h2>
 
           <div className="TopInfo">
             <div className="InfoBox DescriptionBox">
@@ -86,51 +152,71 @@ function ProductPage() {
             </div>
 
             <div className="InfoBox ConditionBox">
-              <h3>Condição</h3>
+              <h3>Condição Específica</h3>
               <p>{product.condition}</p>
             </div>
           </div>
 
           <div className="BottomInfo">
             <div className="InfoBox PhotosBox">
-              <h3>Fotos adicionais</h3>
-
+              <h3>Fotos do Item</h3>
               <div className="ExtraPhotosGrid">
-                {product.images.map((img, index) => (
+                {product.secondaryImages && product.secondaryImages.map((imgUrl, index) => (
                   <div key={index} className="SmallPhoto">
-                    {img}
+                    <img 
+                      src={imgUrl} 
+                      alt={`Foto adicional ${index + 1}`} 
+                      style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "4px" }}
+                    />
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="InfoBox LocationBox">
-              <h3>Local</h3>
-
-              <p>{product.location}</p>
+              <h3>Localização e Histórico</h3>
+              <div style={{ padding: "10px", backgroundColor: "#f9f9f9", borderRadius: "8px", border: "1px solid #eee", textAlign: "center", marginBottom: "10px" }}>
+                <span style={{ fontSize: "1.2em", fontWeight: "bold", color: "#333" }}>
+                  {product.location}
+                </span>
+              </div>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: "0.85em", color: "#555" }}>
+                <li><strong>Tombado em:</strong> {formatDateTime(product.createdAt)}</li>
+                <li><strong>Modificado em:</strong> {formatDateTime(product.updatedAt)}</li>
+              </ul>
             </div>
           </div>
         </div>
 
-        {/* RIGHT SIDE */}
         <div className="RightSection">
-          <h2 className="RelatedTitle">Produtos relacionados</h2>
+          <h2 className="RelatedTitle">Outros itens na {product.location}</h2>
 
-          {relatedProducts.map((related) => (
-            <div
-              className="RelatedCard"
-              key={related.id}
-              onClick={() => navigate(`/product/${related.id}`)}
-              style={{ cursor: "pointer" }}
-            >
-              <div className="RelatedImage">🖼️</div>
+          {relatedProducts.length > 0 ? (
+            relatedProducts.map((related) => (
+              <div
+                className="RelatedCard"
+                key={related.id}
+                onClick={() => navigate(`/product/${related.id}`)}
+                style={{ cursor: "pointer" }}
+              >
+                <div className="RelatedImage">
+                  <img 
+                    src={related.image} 
+                    alt={related.name} 
+                    style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "4px" }}
+                    onError={(e) => { e.target.onerror = null; e.target.src = "https://via.placeholder.com/60?text=Img"; }}
+                  />
+                </div>
 
-              <div className="RelatedInfo">
-                <strong>{related.name}</strong>
-                <p>{related.description}</p>
+                <div className="RelatedInfo">
+                  <strong>{related.name}</strong>
+                  <p style={{ fontSize: "0.8em", color: "#666" }}>Patrimônio: {related.patrimonyId}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          ) : (
+            <p style={{ fontSize: "0.9em", color: "#666" }}>Nenhum outro item registrado nesta sala.</p>
+          )}
         </div>
       </div>
 

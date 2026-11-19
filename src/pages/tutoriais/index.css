@@ -1,0 +1,142 @@
+.Body.TutorialsPage {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    
+    height: auto;
+
+    background: #f6f7fb;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+.TutorialsPage .TutorialsContent {
+    display: flex;
+    gap: 28px;
+    width: 100%;
+    max-width: 1300px;
+
+    min-height: calc(100vh - 160px);
+}
+
+.TutorialsPage .LeftColumn {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1; /* Ocupa 1 parte do espaço */
+}
+
+.TutorialsPage .ReadingBox {
+    flex: 2; /* Ocupa o dobro do espaço da lista para facilitar a leitura */
+}
+
+.TutorialsPage .Box {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.TutorialsPage .BoxHeader {
+    padding: 12px 14px;
+    border-bottom: 1px solid #eee;
+    background: #fafafa;
+    flex-shrink: 0;
+}
+
+.TutorialsPage .ScrollableContent {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+}
+
+.TutorialsPage .ReadingContent {
+    padding: 24px;
+}
+
+.TutorialsPage .TutorialCard {
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 15px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.TutorialsPage .TutorialCard:hover {
+    border-color: #ccc;
+}
+
+/* Estilo para o card selecionado */
+.TutorialsPage .TutorialCard.active {
+    border-color: #007bff;
+    background-color: #f0f7ff;
+}
+
+.TutorialsPage h2,
+.TutorialsPage h3,
+.TutorialsPage p {
+    margin: 0;
+}
+
+.TutorialsPage .TutorialCard h3 {
+    margin-bottom: 6px;
+    color: #333;
+}
+
+.TutorialsPage .TutorialCard p {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+/* Estilos internos do painel de leitura */
+.TutorialsPage .TutorialText {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.TutorialsPage .TutorialDescription {
+    font-weight: bold;
+    color: #555;
+    font-size: 1.1rem;
+}
+
+.TutorialsPage hr {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 10px 0;
+    width: 100%;
+}
+
+.TutorialsPage .TutorialBody {
+    white-space: pre-wrap; /* Respeita as quebras de linha (\n) do JSON */
+    line-height: 1.8;
+    color: #333;
+    font-size: 1rem;
+}
+
+.TutorialsPage .EmptyState {
+    color: #666;
+    text-align: center;
+    margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+    .TutorialsPage .TutorialsContent {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .TutorialsPage .LeftColumn,
+    .TutorialsPage .ReadingBox {
+        width: 100%;
+    }
+}
