@@ -5,51 +5,47 @@ import "./index.css";
 import "../shared/index.css";
 import MainHeader from "../shared/MainHeader/index.jsx";
 import MainFooter from "../shared/MainFooter/index.jsx";
-import { supabase } from "../../supabase"; // <-- Importando a conexão com o Supabase
+import { supabase } from "../../supabase";
 
 function Login() {
   const navigate = useNavigate();
 
-  // Estados para guardar o que o usuário digita
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   
-  // Estados para controle de interface (carregamento e erros)
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Função disparada ao enviar o formulário
   const handleLogin = async (e) => {
-    e.preventDefault(); // Evita que a página recarregue
+    e.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      // Faz o login utilizando a autenticação do Supabase
-      const { data, error: authError } = await supabase.auth.signInWithPassword({
-        email: email,
-        password: password,
-      });
+      // Consulta direta na tabela 'users' do banco de dados
+      // Busca um único registro que tenha o email e a senha correspondentes
+      const { data, error: dbError } = await supabase
+        .from("users")
+        .select("*")
+        .eq("email", email)
+        .eq("password", password)
+        .single();
 
-      // Se o Supabase retornar um erro (ex: senha incorreta), lançamos para o catch
-      if (authError) {
-        throw authError;
+      // O método .single() retorna erro se não encontrar nenhuma linha ou encontrar mais de uma
+      if (dbError || !data) {
+        throw new Error("Usuário não encontrado ou senha incorreta.");
       }
 
-      // Se o login for bem-sucedido, o Supabase retorna os dados do usuário e a sessão
-      if (data.user && data.session) {
-        // Mantemos a gravação no localStorage para manter compatibilidade 
-        // caso outras partes do seu app ainda usem isso para verificar se está logado.
-        // O Supabase também gerencia a própria sessão automaticamente.
-        localStorage.setItem("authToken", data.session.access_token);
-        localStorage.setItem("userId", data.user.id);
-        
-        // Redireciona para a página de produtos
-        navigate("/products");
-      }
+      // Se encontrou o usuário na tabela, salva os dados no localStorage
+      // Como não estamos usando o Auth nativo, criamos um token fictício ou salvamos apenas o ID
+      localStorage.setItem("authToken", "sessao-tabela-users");
+      localStorage.setItem("userId", data.id);
+      
+      // Redireciona para a página de produtos
+      navigate("/products");
+      
     } catch (err) {
       console.error("Erro no login:", err);
-      // Mensagem de erro atualizada para refletir o novo sistema
       setError("Email ou senha incorretos. Verifique seus dados e tente novamente.");
     } finally {
       setLoading(false);
@@ -70,7 +66,6 @@ function Login() {
 
           <form className="lado-direito" onSubmit={handleLogin}>
             
-            {/* Exibe erro caso a senha esteja errada */}
             {error && (
               <div style={{ backgroundColor: "#ffebee", color: "#c62828", padding: "10px", borderRadius: "4px", marginBottom: "15px", fontSize: "14px", border: "1px solid #ef9a9a" }}>
                 {error}
