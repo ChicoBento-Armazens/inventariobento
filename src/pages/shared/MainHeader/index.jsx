@@ -4,6 +4,7 @@ import defaultProfile from "../../../images/profile.png";
 import "./index.css";
 import "../index.css";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "../../../supabase"; // Ajuste o caminho conforme onde você salvou o supabase.js
 
 function MainHeader() {
   const navigate = useNavigate();
@@ -12,21 +13,31 @@ function MainHeader() {
   // Pegamos o ID do usuário que foi salvo no login
   const userId = localStorage.getItem("userId");
 
-  // Busca os dados do usuário no json-server caso ele esteja logado
+  // Busca os dados do usuário no Supabase caso ele esteja logado
   useEffect(() => {
-    if (userId) {
-      fetch(`http://localhost:3001/users/${userId}`)
-        .then((response) => {
-          if (!response.ok) throw new Error("Usuário não encontrado");
-          return response.json();
-        })
-        .then((data) => {
+    async function fetchUser() {
+      if (!userId) return;
+
+      try {
+        const { data, error } = await supabase
+          .from("users")
+          .select("name")
+          .eq("id", userId)
+          .single(); // .single() garante que retorne apenas 1 objeto, não uma array
+
+        if (error) {
+          throw error;
+        }
+
+        if (data) {
           setUserName(data.name);
-        })
-        .catch((error) => {
-          console.error("Erro ao buscar usuário:", error);
-        });
+        }
+      } catch (error) {
+        console.error("Erro ao buscar usuário no Supabase:", error.message);
+      }
     }
+
+    fetchUser();
   }, [userId]);
 
   const handleLogout = () => {

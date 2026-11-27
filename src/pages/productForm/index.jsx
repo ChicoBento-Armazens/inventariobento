@@ -4,6 +4,7 @@ import "./index.css";
 import "../shared/index.css";
 import MainHeader from "../shared/MainHeader";
 import MainFooter from "../shared/MainFooter";
+import { supabase } from "../../supabase"; // <-- Importando a conexão com o Supabase
 
 function ProductForm() {
   const navigate = useNavigate();
@@ -24,6 +25,7 @@ function ProductForm() {
   const [fetching, setFetching] = useState(!!id);
   const [error, setError] = useState("");
 
+  // Busca os dados do produto no Supabase caso seja edição
   useEffect(() => {
     if (!userId) {
       navigate("/login");
@@ -31,24 +33,37 @@ function ProductForm() {
     }
 
     if (id) {
-      fetch(`http://localhost:3001/products/${id}`)
-        .then((res) => {
-          if (!res.ok) throw new Error("Produto não encontrado.");
-          return res.json();
-        })
-        .then((data) => {
-          // 2. Preenchendo o campo "condition" ao editar
-          setFormData({
-            name: data.name || "",
-            patrimonyId: data.patrimonyId || "",
-            location: data.location || "",
-            image: data.image || "",
-            description: data.description || "",
-            condition: data.condition || ""
-          });
-        })
-        .catch((err) => setError(err.message))
-        .finally(() => setFetching(false));
+      const fetchProduct = async () => {
+        try {
+          const { data, error: supabaseError } = await supabase
+            .from("products")
+            .select("*")
+            .eq("id", id)
+            .single(); // .single() garante que pegamos um único objeto
+
+          if (supabaseError) {
+            throw new Error("Produto não encontrado ou erro no banco.");
+          }
+
+          if (data) {
+            // 2. Preenchendo o campo "condition" ao editar
+            setFormData({
+              name: data.name || "",
+              patrimonyId: data.patrimonyId || "",
+              location: data.location || "",
+              image: data.image || "",
+              description: data.description || "",
+              condition: data.condition || ""
+            });
+          }
+        } catch (err) {
+          setError(err.message);
+        } finally {
+          setFetching(false);
+        }
+      };
+
+      fetchProduct();
     }
   }, [id, userId, navigate]);
 
@@ -61,9 +76,6 @@ function ProductForm() {
     setLoading(true);
     setError("");
 
-    const url = id ? `http://localhost:3001/products/${id}` : "http://localhost:3001/products";
-    const method = id ? "PATCH" : "POST";
-
     const payload = {
       ...formData,
       ...( !id && { createdAt: new Date().toISOString() } ),
@@ -72,23 +84,37 @@ function ProductForm() {
     };
 
     try {
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+      let savedProduct;
 
-      if (!res.ok) throw new Error("Erro ao salvar o produto no banco de dados.");
+      if (id) {
+        // MODO EDIÇÃO: Atualiza o registro existente no Supabase
+        const { data, error: updateError } = await supabase
+          .from("products")
+          .update(payload)
+          .eq("id", id)
+          .select()
+          .single(); // .select().single() retorna o item atualizado
 
-      // 3. Pega a resposta do servidor para descobrir o ID do item recém-criado
-      const savedProduct = await res.json();
+        if (updateError) throw new Error(updateError.message);
+        savedProduct = data;
+      } else {
+        // MODO CRIAÇÃO: Insere um novo registro no Supabase
+        const { data, error: insertError } = await supabase
+          .from("products")
+          .insert([payload])
+          .select()
+          .single(); // Retorna o item recém-criado (com o ID gerado)
 
-      // 4. Redireciona para a página do produto (usando o ID retornado pelo servidor)
+        if (insertError) throw new Error(insertError.message);
+        savedProduct = data;
+      }
+
+      // 4. Redireciona para a página do produto (usando o ID retornado pelo Supabase)
       navigate(`/product/${savedProduct.id}`);
       
     } catch (err) {
       console.error(err);
-      setError(err.message);
+      setError("Erro ao salvar o produto: " + err.message);
     } finally {
       setLoading(false);
     }
@@ -105,7 +131,7 @@ function ProductForm() {
             <h2>{id ? "Editar Produto" : "Cadastrar Novo Produto"}</h2>
             
             {error && (
-              <div className="ErrorMessage">
+              <div className="ErrorMessage" style={{ backgroundColor: "#ffebee", color: "#c62828", padding: "10px", marginBottom: "15px", borderRadius: "5px" }}>
                 {error}
               </div>
             )}

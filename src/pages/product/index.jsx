@@ -4,6 +4,7 @@ import MainHeader from "../shared/MainHeader";
 import MainFooter from "../shared/MainFooter";
 import { useParams, useNavigate } from "react-router-dom";
 import React, { useState, useEffect } from "react";
+import { supabase } from "../../supabase"; // <-- Importando a conexão com o Supabase
 
 function ProductPage() {
   const { id } = useParams();
@@ -17,29 +18,36 @@ function ProductPage() {
   useEffect(() => {
     const fetchProductDetails = async () => {
       try {
-        const res = await fetch("http://localhost:3001/products");
-        
-        if (!res.ok) {
-          throw new Error(`Erro na resposta do servidor: ${res.status}`);
+        setLoading(true);
+        setError(null);
+
+        // 1. Busca apenas o produto atual pelo ID
+        const { data: currentProduct, error: productError } = await supabase
+          .from("products")
+          .select("*")
+          .eq("id", id)
+          .single(); // Garante que retorna apenas 1 objeto
+
+        if (productError) {
+          throw new Error("Erro ao buscar detalhes do produto: " + productError.message);
         }
 
-        let data = await res.json();
-
-        // Verificação de segurança para extrair a array caso venha como objeto
-        if (!Array.isArray(data)) {
-          data = data.products || [];
-        }
-
-        // Procura o produto pelo ID (convertendo para número, pois a URL passa como string)
-        const currentProduct = data.find((p) => p.id === Number(id) || p.id === id);
         setProduct(currentProduct);
 
-        if (currentProduct) {
-          // Pega até 3 itens da mesma sala (excluindo o atual)
-          const related = data
-            .filter((p) => p.location === currentProduct.location && p.id !== currentProduct.id)
-            .slice(0, 3);
-          setRelatedProducts(related);
+        // 2. Se o produto existir, busca até 3 itens da mesma sala (excluindo o atual)
+        if (currentProduct && currentProduct.location) {
+          const { data: relatedData, error: relatedError } = await supabase
+            .from("products")
+            .select("*")
+            .eq("location", currentProduct.location) // Mesma sala
+            .neq("id", currentProduct.id)            // Diferente do ID atual
+            .limit(3);                               // No máximo 3 itens
+            // Giovanni imbecil inutil
+          if (relatedError) {
+            console.error("Erro ao buscar produtos relacionados:", relatedError);
+          } else {
+            setRelatedProducts(relatedData || []);
+          }
         }
       } catch (err) {
         console.error("Erro ao buscar produto:", err);
@@ -71,7 +79,7 @@ function ProductPage() {
         <div style={{ padding: "50px", textAlign: "center", color: "#c62828" }}>
           <h2>Erro de Conexão</h2>
           <p>{error}</p>
-          <p>Verifique se o json-server está rodando na porta 3001.</p>
+          <p>Verifique sua conexão com o Supabase.</p>
           <button onClick={() => navigate('/products')} style={{ marginTop: "20px", padding: "10px 20px", cursor: "pointer" }}>Voltar para a lista</button>
         </div>
         <MainFooter />
@@ -116,7 +124,6 @@ function ProductPage() {
           {/* Container para agrupar os botões de ação */}
           <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "15px" }}>
             
-            {/* BOTÃO DE EDITAR ADICIONADO AQUI */}
             <button 
               className="EditButton"
               onClick={() => navigate(`/product/edit/${product.id}`)}

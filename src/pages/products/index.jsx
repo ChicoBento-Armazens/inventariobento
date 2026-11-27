@@ -5,37 +5,34 @@ import MainHeader from "../shared/MainHeader";
 import MainFooter from "../shared/MainFooter";
 import { useNavigate } from "react-router-dom";
 import React, { useState, useEffect, useMemo } from "react";
+import { supabase } from "../../supabase"; // <-- Importando a conexão com o Supabase
 
 function Products() {
   const navigate = useNavigate();
 
   const [allProducts, setAllProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null); // Novo estado para capturar erros
+  const [error, setError] = useState(null); 
   
   const [searchQuery, setSearchQuery] = useState("");
   const [room, setRoom] = useState("");
   const [sort, setSort] = useState("");
 
-  // Busca os dados do db.json na porta 3001
+  // Busca os dados diretamente da tabela 'products' no Supabase
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch("http://localhost:3001/products");
+        const { data, error: supabaseError } = await supabase
+          .from("products")
+          .select("*");
         
-        if (!res.ok) {
-          throw new Error(`Erro na resposta do servidor: ${res.status}`);
+        // Se o Supabase retornar algum erro, disparamos para o catch
+        if (supabaseError) {
+          throw new Error(supabaseError.message);
         }
 
-        let data = await res.json();
-
-        // Verificação de segurança: garante que data é uma array. 
-        // Se o json-server retornar um objeto { products: [...] }, nós extraímos a array.
-        if (!Array.isArray(data)) {
-          data = data.products || [];
-        }
-
-        setAllProducts(data);
+        // Garante que setamos os dados ou uma array vazia caso não tenha nada
+        setAllProducts(data || []);
       } catch (err) {
         console.error("Erro ao carregar produtos:", err);
         setError(err.message);
@@ -54,7 +51,7 @@ function Products() {
       .slice(0, 5);
   }, [allProducts]);
 
-  // Lógica de filtragem e ordenação
+  // Lógica de filtragem e ordenação (mantida no lado do cliente)
   const filteredProducts = useMemo(() => {
     let result = [...allProducts];
 
@@ -94,11 +91,11 @@ function Products() {
       <div className="Body">
         <div className="ProductsContent">
           
-          {/* Exibe mensagem de erro se a API falhar */}
+          {/* Exibe mensagem de erro se a API falhar (Atualizado para o Supabase) */}
           {error && (
             <div style={{ width: "100%", padding: "15px", backgroundColor: "#ffebee", color: "#c62828", marginBottom: "20px", borderRadius: "8px", border: "1px solid #ef9a9a" }}>
               <strong>Erro ao conectar com o banco de dados:</strong> {error}. <br/>
-              Verifique se o comando <code>npx json-server --watch db.json --port 3001</code> está rodando no terminal.
+              Verifique sua conexão com o Supabase ou as permissões da tabela.
             </div>
           )}
 
@@ -203,7 +200,7 @@ function Products() {
 
                   <button
                     className="InfoButton"
-                    onClick={() => window.open(`/product/${prod.id}`, "_blank", "noopener,noreferrer")}
+                    onClick={() => window.open(`#/product/${prod.id}`, "_blank", "noopener,noreferrer")}
                   >
                     Ver detalhes
                   </button>

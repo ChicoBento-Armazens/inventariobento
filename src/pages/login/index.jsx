@@ -5,6 +5,7 @@ import "./index.css";
 import "../shared/index.css";
 import MainHeader from "../shared/MainHeader/index.jsx";
 import MainFooter from "../shared/MainFooter/index.jsx";
+import { supabase } from "../../supabase"; // <-- Importando a conexão com o Supabase
 
 function Login() {
   const navigate = useNavigate();
@@ -24,36 +25,32 @@ function Login() {
     setLoading(true);
 
     try {
-      // Busca os usuários no json-server
-      const res = await fetch("http://localhost:3001/users");
-      
-      if (!res.ok) {
-        throw new Error("Erro ao conectar com o servidor.");
+      // Faz o login utilizando a autenticação do Supabase
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: password,
+      });
+
+      // Se o Supabase retornar um erro (ex: senha incorreta), lançamos para o catch
+      if (authError) {
+        throw authError;
       }
 
-      let data = await res.json();
-      
-      // Proteção caso o json-server retorne um objeto em vez de array
-      const users = Array.isArray(data) ? data : data.users || [];
-
-      // Procura se existe algum usuário com o email e senha digitados
-      const userFound = users.find(
-        (u) => u.email === email && u.password === password
-      );
-
-      if (userFound) {
-        // Salva o token falso e, O MAIS IMPORTANTE, o ID do usuário para o json-server
-        localStorage.setItem("authToken", "token-falso-super-secreto-12345");
-        localStorage.setItem("userId", userFound.id); // <-- ESSA É A LINHA QUE FALTAVA
+      // Se o login for bem-sucedido, o Supabase retorna os dados do usuário e a sessão
+      if (data.user && data.session) {
+        // Mantemos a gravação no localStorage para manter compatibilidade 
+        // caso outras partes do seu app ainda usem isso para verificar se está logado.
+        // O Supabase também gerencia a própria sessão automaticamente.
+        localStorage.setItem("authToken", data.session.access_token);
+        localStorage.setItem("userId", data.user.id);
         
         // Redireciona para a página de produtos
         navigate("/products");
-      } else {
-        setError("Email ou senha incorretos.");
       }
     } catch (err) {
-      console.error(err);
-      setError("Erro de conexão. O servidor json-server está rodando na porta 3001?");
+      console.error("Erro no login:", err);
+      // Mensagem de erro atualizada para refletir o novo sistema
+      setError("Email ou senha incorretos. Verifique seus dados e tente novamente.");
     } finally {
       setLoading(false);
     }
@@ -73,7 +70,7 @@ function Login() {
 
           <form className="lado-direito" onSubmit={handleLogin}>
             
-            {/* Exibe erro caso a senha esteja errada ou o servidor fora do ar */}
+            {/* Exibe erro caso a senha esteja errada */}
             {error && (
               <div style={{ backgroundColor: "#ffebee", color: "#c62828", padding: "10px", borderRadius: "4px", marginBottom: "15px", fontSize: "14px", border: "1px solid #ef9a9a" }}>
                 {error}

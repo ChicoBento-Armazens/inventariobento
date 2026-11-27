@@ -1,45 +1,65 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom"; // <-- Importando hooks de navegação do React Router
 import "./index.css";
 import "../shared/index.css";
 import MainHeader from "../shared/MainHeader";
 import MainFooter from "../shared/MainFooter";
+import { supabase } from "../../supabase"; // <-- Importando a conexão com o Supabase
 
 function Tutorials() {
   const [tutorials, setTutorials] = useState([]);
   const [selectedTutorial, setSelectedTutorial] = useState(null);
+  
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams(); // Hook para ler os parâmetros da URL facilmente
 
   useEffect(() => {
-    // Lê a URL para pegar o ID (ex: ?id=2)
-    const params = new URLSearchParams(window.location.search);
-    const idFromUrl = params.get("id");
+    // Lê o ID da URL (ex: ?id=2)
+    const idFromUrl = searchParams.get("id");
 
-    // Se não houver ID na URL (tentativa de entrar direto), redireciona para a Home
+    // Se não houver ID na URL, redireciona para a Home usando o navigate
     if (!idFromUrl) {
-      window.location.href = "/";
+      navigate("/");
       return;
     }
 
-    fetch("http://localhost:3001/tutorials")
-      .then((res) => res.json())
-      .then((data) => {
-        setTutorials(data);
-        
-        // Procura o tutorial específico pelo ID (convertendo para string para garantir a comparação)
-        const foundTutorial = data.find(t => String(t.id) === String(idFromUrl));
+    // Função assíncrona para buscar os tutoriais no Supabase
+    const fetchTutorials = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("tutorials")
+          .select("*");
 
-        if (foundTutorial) {
-          setSelectedTutorial(foundTutorial);
-        } else {
-          // Se o ID passado na URL não existir no banco de dados, redireciona para a Home
-          window.location.href = "/";
+        if (error) throw error;
+
+        if (data) {
+          setTutorials(data);
+          
+          // Procura o tutorial específico pelo ID
+          const foundTutorial = data.find(t => String(t.id) === String(idFromUrl));
+
+          if (foundTutorial) {
+            setSelectedTutorial(foundTutorial);
+          } else {
+            // Se o ID passado na URL não existir no banco, volta pra Home
+            navigate("/");
+          }
         }
-      })
-      .catch((err) => console.error("Erro ao buscar tutoriais:", err));
-  }, []);
+      } catch (err) {
+        console.error("Erro ao buscar tutoriais:", err);
+      }
+    };
 
-  // Enquanto não carrega o tutorial selecionado, pode retornar nulo ou um loading para evitar piscar a tela
+    fetchTutorials();
+  }, [searchParams, navigate]); // O useEffect vai rodar novamente se a URL mudar
+
+  // Enquanto não carrega o tutorial selecionado, exibe uma tela de carregamento simples
   if (!selectedTutorial) {
-    return null; 
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <p>Carregando tutorial...</p>
+      </div>
+    ); 
   }
 
   return (
@@ -62,10 +82,10 @@ function Tutorials() {
                     key={item.id || i} 
                     className={`TutorialCard ${selectedTutorial.id === item.id ? 'active' : ''}`}
                     onClick={() => {
-                      // Atualiza a URL sem recarregar a página ao clicar em outro tutorial da lista
-                      window.history.pushState({}, '', `/tutorials?id=${item.id}`);
-                      setSelectedTutorial(item);
+                      // Atualiza a URL e o estado de forma nativa no React
+                      navigate(`/tutorials?id=${item.id}`);
                     }}
+                    style={{ cursor: "pointer" }}
                   >
                     <h3>{item.title}</h3>
                     <p>{item.text}</p>
@@ -90,6 +110,7 @@ function Tutorials() {
                 <hr />
                 
                 <div className="TutorialBody">
+                  {/* Se o conteúdo for HTML salvo no banco, você pode precisar usar dangerouslySetInnerHTML no futuro, mas por enquanto mantemos assim */}
                   {selectedTutorial.content}
                 </div>
               </div>

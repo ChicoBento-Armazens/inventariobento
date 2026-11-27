@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+// OLHA AQUI: Troquei BrowserRouter por HashRouter na importação!
+import { HashRouter, Routes, Route } from "react-router-dom"; 
 
 import Home from "./pages/home/index.jsx";
 import Products from "./pages/products/index.jsx";
@@ -11,8 +12,8 @@ import Tutorials from "./pages/tutoriais/index.jsx";
 
 function App() {
   return (
-    //adicionar basename="/inventariobento" para githubpages
-    <BrowserRouter>
+    // O HashRouter é ótimo para o GitHub Pages mesmo!
+    <HashRouter>
       <Routes>
         <Route path="/" element={<Home />} />
 
@@ -28,7 +29,7 @@ function App() {
         <Route path="/product/edit/:id" element={<ProductForm />} />
         <Route path="/tutorials" element={<Tutorials />} />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 
